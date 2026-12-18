@@ -1,0 +1,89 @@
+{
+  "name": "07 - Multiple Vehicles",
+  "description": "Multi-agent urban traffic scenario with signals, static work zone, and three circulating traffic vehicles.",
+  "seed": 707,
+  "timeStep": 0.02,
+  "mode": "autonomous",
+  "emergencyBrakingEnabled": true,
+  "ego": {
+    "startNode": 0,
+    "goalNode": 7,
+    "cruiseSpeed": 9.5
+  },
+  "staticObstacles": [
+    {
+      "x": 90.0,
+      "y": 49.3,
+      "length": 3.0,
+      "width": 1.9,
+      "heading": 0.0,
+      "label": "Tech Campus Cone Zone"
+    }
+  ],
+  "trafficLights": [
+    {
+      "intersectionNodeId": 2,
+      "x": 54.0,
+      "y": -6.2,
+      "stopLineX": 54.0,
+      "stopLineY": 0.0,
+      "approachHeading": 0.0,
+      "greenDuration": 7.0,
+      "yellowDuration": 2.0,
+      "redDuration": 5.0,
+      "initialPhase": "green",
+      "initialElapsed": 0.0,
+      "label": "East Plaza Signal"
+    }
+  ],
+  "trafficVehicles": [
+    {
+      "route": [1, 2, 3, 7, 6, 1],
+      "loop": true,
+      "desiredSpeed": 7.0,
+      "length": 4.4,
+      "width": 1.9,
+      "wheelbase": 2.65,
+      "seed": 708,
+      "label": "East Loop Sedan",
+      "initialState": {
+        "x": 20.0,
+        "y": 0.0,
+        "heading": 0.0,
+        "speed": 6.0
+      }
+    },
+    {
+      "route": [5, 6, 2, 10, 9, 1, 5],
+      "loop": true,
+      "desiredSpeed": 7.2,
+      "length": 4.6,
+      "width": 2.0,
+      "wheelbase": 2.75,
+      "seed": 709,
+      "label": "Cross Loop SUV",
+      "initialState": {
+        "x": 60.0,
+        "y": 25.0,
+        "heading": -1.570796,
+        "speed": 5.5
+      }
+    },
+    {
+      "route": [4, 5, 1, 0, 4],
+      "loop": true,
+      "desiredSpeed": 6.8,
+      "length": 4.2,
+      "width": 1.85,
+      "wheelbase": 2.55,
+      "seed": 710,
+      "label": "West Loop Hatchback",
+      "initialState": {
+        "x": -30.0,
+        "y": 50.0,
+        "heading": 0.0,
+        "speed": 5.5
+      }
+    }
+  ]
+}

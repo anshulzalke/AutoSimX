@@ -1,0 +1,25 @@
+{
+  "name": "05 - Blocked Road (SafeStop)",
+  "description": "Full barricade across the route forces DWA into an explicit SafeStop without collision.",
+  "seed": 505,
+  "timeStep": 0.02,
+  "mode": "autonomous",
+  "emergencyBrakingEnabled": true,
+  "ego": {
+    "startNode": 1,
+    "goalNode": 7,
+    "cruiseSpeed": 9.5
+  },
+  "staticObstacles": [
+    {
+      "x": 27.0,
+      "y": 22.5,
+      "length": 2.2,
+      "width": 11.5,
+      "heading": 0.694738,
+      "label": "Full Roadblock"
+    }
+  ],
+  "trafficLights": [],
+  "trafficVehicles": []
+}

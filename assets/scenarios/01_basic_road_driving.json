@@ -1,0 +1,16 @@
+{
+  "name": "01 - Basic Road Driving",
+  "description": "Clear multi-intersection autonomous navigation from West Gate (N0) to Tech Campus (N7).",
+  "seed": 101,
+  "timeStep": 0.02,
+  "mode": "autonomous",
+  "emergencyBrakingEnabled": true,
+  "ego": {
+    "startNode": 0,
+    "goalNode": 7,
+    "cruiseSpeed": 10.0
+  },
+  "staticObstacles": [],
+  "trafficLights": [],
+  "trafficVehicles": []
+}

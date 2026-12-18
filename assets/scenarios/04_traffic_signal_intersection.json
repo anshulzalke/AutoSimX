@@ -1,0 +1,62 @@
+{
+  "name": "04 - Traffic Signal Intersection",
+  "description": "Ego stops at Red traffic light before Central Origin (N1) and proceeds on Green alongside cross-traffic.",
+  "seed": 404,
+  "timeStep": 0.02,
+  "mode": "autonomous",
+  "emergencyBrakingEnabled": true,
+  "ego": {
+    "startNode": 0,
+    "goalNode": 3,
+    "cruiseSpeed": 9.5
+  },
+  "staticObstacles": [],
+  "trafficLights": [
+    {
+      "intersectionNodeId": 1,
+      "x": -5.5,
+      "y": -6.2,
+      "stopLineX": -5.5,
+      "stopLineY": 0.0,
+      "approachHeading": 0.0,
+      "greenDuration": 9.0,
+      "yellowDuration": 2.0,
+      "redDuration": 9.0,
+      "initialPhase": "red",
+      "initialElapsed": 0.0,
+      "label": "Main Ave Eastbound"
+    },
+    {
+      "intersectionNodeId": 1,
+      "x": 6.2,
+      "y": 5.5,
+      "stopLineX": 0.0,
+      "stopLineY": 5.5,
+      "approachHeading": -1.570796,
+      "greenDuration": 7.0,
+      "yellowDuration": 2.0,
+      "redDuration": 11.0,
+      "initialPhase": "green",
+      "initialElapsed": 0.0,
+      "label": "North-South Cross"
+    }
+  ],
+  "trafficVehicles": [
+    {
+      "route": [5, 1, 9, 10, 2, 6, 5],
+      "loop": true,
+      "desiredSpeed": 7.5,
+      "length": 4.4,
+      "width": 1.9,
+      "wheelbase": 2.65,
+      "seed": 405,
+      "label": "Cross-Traffic Coupe",
+      "initialState": {
+        "x": 0.0,
+        "y": 30.0,
+        "heading": -1.570796,
+        "speed": 6.0
+      }
+    }
+  ]
+}

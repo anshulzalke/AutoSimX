@@ -1,0 +1,33 @@
+{
+  "name": "03 - Moving Traffic",
+  "description": "Ego vehicle navigates East Avenue behind a slower deterministic traffic vehicle.",
+  "seed": 303,
+  "timeStep": 0.02,
+  "mode": "autonomous",
+  "emergencyBrakingEnabled": true,
+  "ego": {
+    "startNode": 0,
+    "goalNode": 3,
+    "cruiseSpeed": 10.0
+  },
+  "staticObstacles": [],
+  "trafficLights": [],
+  "trafficVehicles": [
+    {
+      "route": [1, 2, 3, 7, 6, 1],
+      "loop": true,
+      "desiredSpeed": 6.0,
+      "length": 4.4,
+      "width": 1.9,
+      "wheelbase": 2.65,
+      "seed": 304,
+      "label": "Lead Sedan",
+      "initialState": {
+        "x": -25.0,
+        "y": 0.0,
+        "heading": 0.0,
+        "speed": 5.5
+      }
+    }
+  ]
+}

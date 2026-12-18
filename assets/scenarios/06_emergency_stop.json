@@ -1,0 +1,29 @@
+{
+  "name": "06 - Emergency Stop (AEB)",
+  "description": "High-speed ego vehicle encounters a close obstruction and triggers Automatic Emergency Braking.",
+  "seed": 606,
+  "timeStep": 0.02,
+  "mode": "manual",
+  "emergencyBrakingEnabled": true,
+  "ego": {
+    "cruiseSpeed": 11.0,
+    "initialState": {
+      "x": 0.0,
+      "y": 0.0,
+      "heading": 0.0,
+      "speed": 11.0
+    }
+  },
+  "staticObstacles": [
+    {
+      "x": 18.0,
+      "y": 0.0,
+      "length": 2.4,
+      "width": 3.5,
+      "heading": 0.0,
+      "label": "Sudden Obstruction"
+    }
+  ],
+  "trafficLights": [],
+  "trafficVehicles": []
+}

@@ -1,0 +1,33 @@
+{
+  "name": "02 - Obstacle Avoidance",
+  "description": "Partial road obstructions avoided via DWA local planning while reaching Tech Campus (N7).",
+  "seed": 202,
+  "timeStep": 0.02,
+  "mode": "autonomous",
+  "emergencyBrakingEnabled": true,
+  "ego": {
+    "startNode": 1,
+    "goalNode": 7,
+    "cruiseSpeed": 9.5
+  },
+  "staticObstacles": [
+    {
+      "x": 24.38,
+      "y": 19.54,
+      "length": 3.2,
+      "width": 2.0,
+      "heading": 0.694738,
+      "label": "Parked Van"
+    },
+    {
+      "x": 28.0,
+      "y": -0.5,
+      "length": 3.2,
+      "width": 2.0,
+      "heading": 0.0,
+      "label": "Work Zone"
+    }
+  ],
+  "trafficLights": [],
+  "trafficVehicles": []
+}

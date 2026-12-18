@@ -1,0 +1,8 @@
+build/
+build-*/
+.DS_Store
+.vscode/
+compile_commands.json
+*.user
+data/*.csv
+data/*.json
