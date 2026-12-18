@@ -128,11 +128,7 @@ Run performance benchmarks:
 > - `docs/media/03_traffic_intersection.png` — Traffic lights & multi-vehicle intersection flow
 ## Screenshots
 
-### 3D Multi-Vehicle Intersection & Monitoring View
-![AutoSimX 3D Intersection Monitor](docs/screenshots/3d_intersection_monitor.png)
 
-### Dashboard Overview & Live Telemetry
-![AutoSimX Dashboard Overview](docs/screenshots/dashboard_overview.png)
 
 ## Screenshots
 
