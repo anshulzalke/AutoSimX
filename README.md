@@ -133,3 +133,14 @@ Run performance benchmarks:
 
 ### Dashboard Overview & Live Telemetry
 ![AutoSimX Dashboard Overview](docs/screenshots/dashboard_overview.png)
+
+## Screenshots
+
+### 3D Multi-Vehicle Intersection (sc1)
+![AutoSimX 3D View 1](docs/screenshots/sc1.png)
+
+### 2D Top-Down View & Dashboard (sc2)
+![AutoSimX 2D View](docs/screenshots/sc2.png)
+
+### 3D Intersection & Live Monitoring (sc3)
+![AutoSimX 3D View 2](docs/screenshots/sc3.png)
