@@ -236,7 +236,43 @@ void SimulationEngine::step() {
                               "CollisionDetector", "OBB collision detected — vehicle motion halted.");
         }
     } else {
+        // Preserve powertrain telemetry across kinematic step
+        const double prevFuel = vehicleState_.fuelPercent;
+        const double prevBattery = vehicleState_.batteryPercent;
+        const double prevTemp = vehicleState_.engineTempC;
+        const double prevDist = vehicleState_.distanceTraveledM;
+        const double ds = std::hypot(candidateState.x - vehicleState_.x,
+                                     candidateState.y - vehicleState_.y);
+
         vehicleState_ = candidateState;
+
+        // Apply environment speed cap when non-default terrain/weather is active
+        if (environment_.speedCapMultiplier < 0.999) {
+            const double maxAllowed = config_.maxSpeed * environment_.speedCapMultiplier;
+            if (vehicleState_.speed > maxAllowed) {
+                vehicleState_.speed = maxAllowed;
+            }
+        }
+
+        // Physical telemetry estimation (fuel burn, battery SOC, engine temperature)
+        const double absSpeed = std::abs(vehicleState_.speed);
+        const double throttleLoad = std::max(0.0, effectiveCommand.throttle);
+        const double idleBurnPerSec = 0.015;
+        const double driveBurnPerSec = (0.065 + 0.012 * absSpeed + 0.055 * throttleLoad) *
+                                       environment_.fuelRateMultiplier;
+        const double fuelDelta = (idleBurnPerSec + (absSpeed > 0.05 ? driveBurnPerSec : 0.0)) * dt;
+        vehicleState_.fuelPercent = std::clamp(prevFuel - fuelDelta, 0.0, 100.0);
+
+        const double batteryDrainPerSec = (0.012 + 0.005 * absSpeed) *
+                                          (environment_.terrain == world::TerrainType::RoughTerrain ? 1.35 : 1.0);
+        vehicleState_.batteryPercent = std::clamp(prevBattery - batteryDrainPerSec * dt, 0.0, 100.0);
+
+        const double targetTempC = (absSpeed > 0.1 || throttleLoad > 0.1)
+            ? std::clamp(88.0 + 1.15 * absSpeed + 6.0 * throttleLoad * environment_.fuelRateMultiplier, 75.0, 108.0)
+            : 82.0;
+        vehicleState_.engineTempC = prevTemp + (targetTempC - prevTemp) * std::min(1.0, dt * 0.45);
+        vehicleState_.distanceTraveledM = prevDist + ds;
+
         inCollision_ = false;
     }
 
@@ -477,6 +513,60 @@ void SimulationEngine::advance(double elapsedSeconds) {
 
 void SimulationEngine::setControlCommand(const vehicle::ControlCommand& command) noexcept {
     controlCommand_ = command;
+}
+
+void SimulationEngine::setEnvironment(const world::EnvironmentConditions& env) noexcept {
+    environment_ = env;
+}
+
+void SimulationEngine::setTerrain(world::TerrainType terrain) noexcept {
+    environment_ = world::EnvironmentConditions::from(terrain, environment_.weather);
+    metrics_.logEvent(simulationTime_, analytics::EventSeverity::Info,
+                      "Environment", std::string("Terrain changed to ") + world::EnvironmentConditions::terrainToString(terrain) + ".");
+}
+
+void SimulationEngine::setWeather(world::WeatherType weather) noexcept {
+    environment_ = world::EnvironmentConditions::from(environment_.terrain, weather);
+    metrics_.logEvent(simulationTime_, analytics::EventSeverity::Info,
+                      "Environment", std::string("Weather changed to ") + world::EnvironmentConditions::weatherToString(weather) + ".");
+}
+
+planning::RouteResult SimulationEngine::recalculateRoute(world::NodeId goal) {
+    planning::RouteResult result{};
+    const auto& nodes = roadGraph_.nodes();
+    if (nodes.empty() || !roadGraph_.hasNode(goal)) {
+        result.errorMessage = "Cannot recalculate route: invalid graph or goal node.";
+        return result;
+    }
+    world::NodeId nearest = 0;
+    double bestDist = std::numeric_limits<double>::infinity();
+    for (const auto& n : nodes) {
+        const double d = std::hypot(n.position.x - vehicleState_.x, n.position.y - vehicleState_.y);
+        if (d < bestDist) {
+            bestDist = d;
+            nearest = n.id;
+        }
+    }
+    result = planRoute(nearest, goal, false);
+    if (result.found) {
+        ++recalculationCount_;
+        metrics_.logEvent(simulationTime_, analytics::EventSeverity::Info,
+                          "Navigation", "Dynamic route recalculated from node " + std::to_string(nearest) +
+                          " to node " + std::to_string(goal) + ".");
+    }
+    return result;
+}
+
+std::uint64_t SimulationEngine::recalculationCount() const noexcept {
+    return recalculationCount_;
+}
+
+const world::EnvironmentConditions& SimulationEngine::environment() const noexcept {
+    return environment_;
+}
+
+const world::GeoCoordinateMapper& SimulationEngine::geoMapper() const noexcept {
+    return geoMapper_;
 }
 
 void SimulationEngine::setMode(Mode mode) noexcept {

@@ -1,0 +1,20 @@
+{
+  "name": "10 - Low Visibility Fog",
+  "description": "Reduced-visibility intersection crossing with speed cap and emergency braking active.",
+  "seed": 1010,
+  "timeStep": 0.02,
+  "mode": "autonomous",
+  "emergencyBrakingEnabled": true,
+  "continuousLoop": false,
+  "ego": {
+    "label": "Ego-FogTest",
+    "startNode": 0,
+    "goalNode": 2,
+    "cruiseSpeed": 5.0
+  },
+  "staticObstacles": [
+    { "x": 10.0, "y": 1.2, "length": 2.0, "width": 1.6, "heading": 0.0, "label": "Roadblock-Fog" }
+  ],
+  "trafficLights": [],
+  "trafficVehicles": []
+}

@@ -14,6 +14,12 @@ struct VehicleState {
     double speed{0.0};         ///< Longitudinal velocity [m/s]
     double steeringAngle{0.0}; ///< Front wheel steering angle [rad]
     double acceleration{0.0};  ///< Actual longitudinal acceleration [m/s^2]
+
+    // Extended powertrain & telemetry state (SI / percentage)
+    double fuelPercent{100.0};       ///< Remaining fuel level [0, 100]%
+    double batteryPercent{100.0};    ///< Auxiliary / EV battery SOC [0, 100]%
+    double engineTempC{88.0};        ///< Coolant / engine temperature [deg C]
+    double distanceTraveledM{0.0};   ///< Cumulative distance traveled [m]
 };
 
 /**

@@ -147,6 +147,43 @@ nlohmann::json AIStateExporter::buildJsonSnapshot(const core::SimulationEngine& 
         ? engine.loadedScenario()->name
         : "Free Drive (Default Network)";
 
+    root["environment"] = {
+        {"terrain", world::EnvironmentConditions::terrainToString(engine.environment().terrain)},
+        {"weather", world::EnvironmentConditions::weatherToString(engine.environment().weather)},
+        {"visibility_m", engine.environment().visibilityMeters},
+        {"friction_multiplier", engine.environment().frictionMultiplier},
+        {"rolling_resistance_multiplier", engine.environment().rollingResistanceMultiplier},
+        {"fuel_rate_multiplier", engine.environment().fuelRateMultiplier},
+        {"speed_cap_multiplier", engine.environment().speedCapMultiplier}
+    };
+
+    const auto& egoState = engine.vehicleState();
+    const auto gps = engine.geoMapper().localToGps(world::Vec2{egoState.x, egoState.y});
+    root["vehicle_telemetry"] = {
+        {"fuel_percent", egoState.fuelPercent},
+        {"battery_percent", egoState.batteryPercent},
+        {"engine_temp_c", egoState.engineTempC},
+        {"distance_traveled_m", egoState.distanceTraveledM},
+        {"gps_lat", gps.latitude},
+        {"gps_lon", gps.longitude},
+        {"route_recalculations", engine.recalculationCount()}
+    };
+
+    Json obstaclesJson = Json::array();
+    for (const auto& obs : engine.roadGraph().staticObstacles()) {
+        obstaclesJson.push_back({
+            {"id", obs.id},
+            {"type", world::obstacleTypeToString(obs.type)},
+            {"label", obs.label},
+            {"x_m", obs.position.x},
+            {"y_m", obs.position.y},
+            {"length_m", obs.length},
+            {"width_m", obs.width},
+            {"heading_rad", obs.heading}
+        });
+    }
+    root["static_obstacles"] = std::move(obstaclesJson);
+
     root["risk_assessment"] = {
         {"safety_score", risk.safetyScore},
         {"risk_level", risk.riskLevel},
@@ -169,7 +206,8 @@ nlohmann::json AIStateExporter::buildJsonSnapshot(const core::SimulationEngine& 
             {"planner_status", plannerStatusString(ego.plannerStatus)},
             {"v2v_signal", coordination::V2VCoordinator::signalToString(ego.v2vSignal)},
             {"yield_to_id", v2vMsg.has_value() ? v2vMsg->yieldToId : ""},
-            {"active_links_count", egoLinkCounts[ego.egoIndex]}
+            {"active_links_count", egoLinkCounts[ego.egoIndex]},
+            {"path_point", static_cast<std::uint64_t>(engine.stepCount() / 5 + ego.egoIndex)}
         });
     }
     root["egos"] = std::move(egosJson);
@@ -191,7 +229,8 @@ nlohmann::json AIStateExporter::buildJsonSnapshot(const core::SimulationEngine& 
             {"accel_mps2", s.acceleration},
             {"behavior_state", trafficStateString(tv.behaviorState())},
             {"v2v_signal", v2vMsg.has_value() ? coordination::V2VCoordinator::signalToString(v2vMsg->signal) : "PROCEED"},
-            {"yield_to_id", v2vMsg.has_value() ? v2vMsg->yieldToId : ""}
+            {"yield_to_id", v2vMsg.has_value() ? v2vMsg->yieldToId : ""},
+            {"path_point", static_cast<std::uint64_t>(engine.stepCount() / 5 + tv.id())}
         });
     }
     root["traffic_vehicles"] = std::move(trafficJson);

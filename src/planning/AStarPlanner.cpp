@@ -1,6 +1,7 @@
 #include "autosimx/planning/AStarPlanner.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <limits>
 #include <queue>
@@ -29,6 +30,7 @@ double euclideanDistance(const world::Vec2& a, const world::Vec2& b) noexcept {
 RouteResult AStarPlanner::plan(const world::RoadGraph& graph,
                                world::NodeId start,
                                world::NodeId goal) const {
+    const auto tStart = std::chrono::steady_clock::now();
     RouteResult result{};
 
     if (!graph.hasNode(start) || !graph.hasNode(goal)) {
@@ -41,6 +43,9 @@ RouteResult AStarPlanner::plan(const world::RoadGraph& graph,
         result.nodeIds = {start};
         result.waypoints = {graph.node(start).position};
         result.totalDistance = 0.0;
+        result.nodesExpanded = 1;
+        const auto tEnd = std::chrono::steady_clock::now();
+        result.planningTimeUs = std::chrono::duration<double, std::micro>(tEnd - tStart).count();
         return result;
     }
 
@@ -69,6 +74,7 @@ RouteResult AStarPlanner::plan(const world::RoadGraph& graph,
             continue;
         }
         closed[current.nodeId] = true;
+        ++result.nodesExpanded;
 
         if (current.nodeId == goal) {
             std::vector<world::NodeId> path;
@@ -84,6 +90,8 @@ RouteResult AStarPlanner::plan(const world::RoadGraph& graph,
             for (world::NodeId id : result.nodeIds) {
                 result.waypoints.push_back(graph.node(id).position);
             }
+            const auto tEnd = std::chrono::steady_clock::now();
+            result.planningTimeUs = std::chrono::duration<double, std::micro>(tEnd - tStart).count();
             return result;
         }
 
@@ -106,6 +114,8 @@ RouteResult AStarPlanner::plan(const world::RoadGraph& graph,
     }
 
     result.errorMessage = "Destination is unreachable from the selected start node.";
+    const auto tEnd = std::chrono::steady_clock::now();
+    result.planningTimeUs = std::chrono::duration<double, std::micro>(tEnd - tStart).count();
     return result;
 }
 

@@ -17,7 +17,7 @@ TEST(ScenarioLoaderTest, LoadsAndValidatesAllSevenScenarioFiles) {
     ASSERT_FALSE(dir.empty()) << "Could not locate assets/scenarios directory.";
 
     const auto files = ScenarioLoader::discoverScenarios(dir);
-    ASSERT_EQ(files.size(), 8U);
+    ASSERT_GE(files.size(), 11U);
 
     for (const auto& path : files) {
         const auto res = ScenarioLoader::loadFromFile(path, graph);

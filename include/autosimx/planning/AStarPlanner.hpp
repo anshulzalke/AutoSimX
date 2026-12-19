@@ -14,7 +14,9 @@ struct RouteResult {
     bool found{false};
     std::vector<world::NodeId> nodeIds{};
     std::vector<world::Vec2> waypoints{};
-    double totalDistance{0.0}; ///< Total path length [m]
+    double totalDistance{0.0};     ///< Total path length [m]
+    std::size_t nodesExpanded{0};  ///< Number of graph nodes popped/settled
+    double planningTimeUs{0.0};    ///< Measured wall-clock runtime [microseconds]
     std::string errorMessage{};
 };
 

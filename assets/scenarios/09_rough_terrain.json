@@ -1,0 +1,21 @@
+{
+  "name": "09 - Rough Terrain Hauling",
+  "description": "Autonomous haul vehicle navigating rough terrain with rocks and fallen trees under elevated rolling resistance.",
+  "seed": 909,
+  "timeStep": 0.02,
+  "mode": "autonomous",
+  "emergencyBrakingEnabled": true,
+  "continuousLoop": false,
+  "ego": {
+    "label": "Tractor-Alpha",
+    "startNode": 0,
+    "goalNode": 2,
+    "cruiseSpeed": 6.5
+  },
+  "staticObstacles": [
+    { "x": -12.0, "y": 4.2, "length": 2.4, "width": 2.0, "heading": 0.2, "label": "Boulder-1" },
+    { "x": 14.0, "y": -4.0, "length": 2.2, "width": 2.2, "heading": 0.0, "label": "Tree-Stump-1" }
+  ],
+  "trafficLights": [],
+  "trafficVehicles": []
+}

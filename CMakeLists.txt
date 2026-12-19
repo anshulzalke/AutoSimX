@@ -7,11 +7,15 @@ project(AutoSimX
 )
 
 option(AUTOSIMX_BUILD_BENCHMARKS "Build AutoSimX performance benchmarks" ON)
+option(AUTOSIMX_BUILD_QT_UI "Build optional Qt6 Desktop GUI" ON)
+option(AUTOSIMX_BUILD_BACKEND "Build C++20 REST and WebSocket backend server" ON)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+find_package(Threads REQUIRED)
 
 # Strict warning flags applied to project targets
 add_library(autosimx_warnings INTERFACE)
@@ -28,10 +32,12 @@ find_package(nlohmann_json CONFIG REQUIRED)
 # ------------------------------------------------------------------------------
 add_library(autosimx_core STATIC
     src/core/SimulationEngine.cpp
+    src/core/MultithreadedRunner.cpp
     src/physics/KinematicBicycleModel.cpp
     src/world/RoadGraph.cpp
     src/world/TrafficLight.cpp
     src/planning/AStarPlanner.cpp
+    src/planning/DijkstraPlanner.cpp
     src/planning/DWAPlanner.cpp
     src/control/PurePursuitController.cpp
     src/control/PIDController.cpp
@@ -52,6 +58,7 @@ target_include_directories(autosimx_core
 target_link_libraries(autosimx_core
     PUBLIC
         nlohmann_json::nlohmann_json
+        Threads::Threads
     PRIVATE
         autosimx_warnings
 )
@@ -74,40 +81,42 @@ target_link_libraries(autosimx_runner
 )
 
 # ------------------------------------------------------------------------------
-# Qt6 Desktop GUI executable
+# Qt6 Desktop GUI executable (optional, enabled by default)
 # ------------------------------------------------------------------------------
-find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGL OpenGLWidgets)
+if(AUTOSIMX_BUILD_QT_UI)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGL OpenGLWidgets)
 
-set(CMAKE_AUTOMOC ON)
+    set(CMAKE_AUTOMOC ON)
 
-add_executable(AutoSimX
-    src/main.cpp
-    src/ui/MainWindow.h
-    src/ui/MainWindow.cpp
-    src/ui/SimulationView.h
-    src/ui/SimulationView.cpp
-    src/ui/Simulation3DView.h
-    src/ui/Simulation3DView.cpp
-    src/ui/ControlPanel.h
-    src/ui/ControlPanel.cpp
-    src/ui/ScenarioPanel.h
-    src/ui/ScenarioPanel.cpp
-    src/ui/TelemetryPanel.h
-    src/ui/TelemetryPanel.cpp
-    src/ui/AnalyticsPanel.h
-    src/ui/AnalyticsPanel.cpp
-    src/ui/EventLogPanel.h
-    src/ui/EventLogPanel.cpp
-)
+    add_executable(AutoSimX
+        src/main.cpp
+        src/ui/MainWindow.h
+        src/ui/MainWindow.cpp
+        src/ui/SimulationView.h
+        src/ui/SimulationView.cpp
+        src/ui/Simulation3DView.h
+        src/ui/Simulation3DView.cpp
+        src/ui/ControlPanel.h
+        src/ui/ControlPanel.cpp
+        src/ui/ScenarioPanel.h
+        src/ui/ScenarioPanel.cpp
+        src/ui/TelemetryPanel.h
+        src/ui/TelemetryPanel.cpp
+        src/ui/AnalyticsPanel.h
+        src/ui/AnalyticsPanel.cpp
+        src/ui/EventLogPanel.h
+        src/ui/EventLogPanel.cpp
+    )
 
-target_link_libraries(AutoSimX
-    PRIVATE
-        autosimx_core
-        Qt6::Widgets
-        Qt6::OpenGL
-        Qt6::OpenGLWidgets
-        autosimx_warnings
-)
+    target_link_libraries(AutoSimX
+        PRIVATE
+            autosimx_core
+            Qt6::Widgets
+            Qt6::OpenGL
+            Qt6::OpenGLWidgets
+            autosimx_warnings
+    )
+endif()
 
 # ------------------------------------------------------------------------------
 # Unit & integration tests (GoogleTest)
@@ -148,6 +157,7 @@ if(BUILD_TESTING)
     autosimx_add_test(test_ai_exporter tests/test_ai_exporter.cpp)
     autosimx_add_test(test_v2v_coordinator tests/test_v2v_coordinator.cpp)
     autosimx_add_test(test_path_following tests/test_path_following.cpp)
+    autosimx_add_test(test_dijkstra_and_env tests/test_dijkstra_and_env.cpp)
 endif()
 
 # ------------------------------------------------------------------------------
@@ -158,6 +168,24 @@ if(AUTOSIMX_BUILD_BENCHMARKS)
         benchmarks/autosimx_benchmarks.cpp
     )
     target_link_libraries(autosimx_benchmarks
+        PRIVATE
+            autosimx_core
+            autosimx_warnings
+    )
+endif()
+
+# ------------------------------------------------------------------------------
+# C++20 REST + WebSocket Backend API Server (zero Qt dependency)
+# ------------------------------------------------------------------------------
+if(AUTOSIMX_BUILD_BACKEND)
+    add_executable(autosimx_backend
+        backend/src/main.cpp
+    )
+    target_include_directories(autosimx_backend
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/backend/include
+    )
+    target_link_libraries(autosimx_backend
         PRIVATE
             autosimx_core
             autosimx_warnings

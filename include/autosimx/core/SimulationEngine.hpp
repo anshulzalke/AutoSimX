@@ -13,6 +13,8 @@
 #include "autosimx/scenario/ScenarioDefinition.hpp"
 #include "autosimx/traffic/TrafficVehicle.hpp"
 #include "autosimx/vehicle/VehicleState.hpp"
+#include "autosimx/world/Environment.hpp"
+#include "autosimx/world/GeoCoordinate.hpp"
 #include "autosimx/world/RoadGraph.hpp"
 #include "autosimx/world/StaticObstacle.hpp"
 #include "autosimx/world/TrafficLight.hpp"
@@ -175,6 +177,18 @@ public:
                                                   world::NodeId goal,
                                                   bool placeVehicleAtStart = true);
 
+    /**
+     * @brief Updates terrain and weather modifiers for the active simulation.
+     */
+    void setEnvironment(const world::EnvironmentConditions& env) noexcept;
+    void setTerrain(world::TerrainType terrain) noexcept;
+    void setWeather(world::WeatherType weather) noexcept;
+
+    /**
+     * @brief Dynamically recalculates a route from the nearest graph node to `goal`.
+     */
+    [[nodiscard]] planning::RouteResult recalculateRoute(world::NodeId goal);
+
     void pause() noexcept;
     void resume() noexcept;
     void togglePause() noexcept;
@@ -192,10 +206,13 @@ public:
     [[nodiscard]] std::uint64_t stepCount() const noexcept;
     [[nodiscard]] std::uint64_t emergencyBrakeCount() const noexcept;
     [[nodiscard]] std::uint64_t collisionCount() const noexcept;
+    [[nodiscard]] std::uint64_t recalculationCount() const noexcept;
     [[nodiscard]] std::uint32_t scenarioSeed() const noexcept;
     [[nodiscard]] double speedMultiplier() const noexcept;
     [[nodiscard]] bool continuousLoop() const noexcept;
     [[nodiscard]] const SimulationConfig& config() const noexcept;
+    [[nodiscard]] const world::EnvironmentConditions& environment() const noexcept;
+    [[nodiscard]] const world::GeoCoordinateMapper& geoMapper() const noexcept;
     [[nodiscard]] const vehicle::VehicleState& vehicleState() const noexcept;
     [[nodiscard]] const vehicle::ControlCommand& controlCommand() const noexcept;
     [[nodiscard]] const world::RoadGraph& roadGraph() const noexcept;
@@ -259,6 +276,8 @@ private:
     };
 
     SimulationConfig config_;
+    world::EnvironmentConditions environment_{world::EnvironmentConditions::from(world::TerrainType::NormalRoad, world::WeatherType::Clear)};
+    world::GeoCoordinateMapper geoMapper_{};
     world::RoadGraph roadGraph_;
     physics::KinematicBicycleModel bicycleModel_;
     planning::AStarPlanner planner_{};
@@ -299,6 +318,7 @@ private:
     std::uint64_t stepCount_{0};
     std::uint64_t emergencyBrakeCount_{0};
     std::uint64_t collisionCount_{0};
+    std::uint64_t recalculationCount_{0};
     std::uint32_t scenarioSeed_{42};
     bool wasEmergencyBraking_{false};
     bool inCollision_{false};

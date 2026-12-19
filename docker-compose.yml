@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: autosimx-postgres
+    environment:
+      POSTGRES_DB: autosimx
+      POSTGRES_USER: autosimx
+      POSTGRES_PASSWORD: autosimx_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autosimx -d autosimx"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: autosimx-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AUTOSIMX_PORT: "8080"
+      DATABASE_URL: "postgresql://autosimx:autosimx_dev_password@postgres:5432/autosimx"
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: autosimx-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:

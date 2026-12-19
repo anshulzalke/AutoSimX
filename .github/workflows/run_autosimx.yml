@@ -1,5 +1,9 @@
 name: Run AutoSimX Headless
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "0 */6 * * *"
@@ -13,12 +17,19 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build g++ libgtest-dev nlohmann-json3-dev qt6-base-dev libgl1-mesa-dev
-      - name: Build and run headless simulation
+      - name: Configure and build targets
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --target autosimx_runner
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAUTOSIMX_BUILD_BACKEND=ON -DAUTOSIMX_BUILD_BENCHMARKS=ON
+          cmake --build build --target autosimx_runner autosimx_backend autosimx_benchmarks -j
+      - name: Build and run headless tests
+        run: |
+          cmake --build build --target test_dijkstra_and_env test_scenario_loader test_astar_planner test_dwa_planner test_collision_detector -j
+          ctest --test-dir build --output-on-failure -R "DijkstraAndAStar|EnvironmentAndTelemetry|GeoCoordinate|TypedObstacles|MultithreadedRunner|ScenarioLoader"
+      - name: Run headless simulation and benchmarks
+        run: |
           mkdir -p data
           ./build/autosimx_runner --max-steps 500
+          ./build/autosimx_benchmarks
       - name: Upload live CSV telemetry
         uses: actions/upload-artifact@v4
         with:
